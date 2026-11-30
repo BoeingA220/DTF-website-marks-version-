@@ -148,26 +148,32 @@ export async function POST(req: NextRequest) {
 
     let discounts: { coupon: string }[] | undefined;
     if (discountAmount > 0) {
-      const stripeCoupon = await stripe.coupons.create({
-        amount_off: Math.round(discountAmount * 100),
-        currency: "usd",
-        duration: "once",
-        name: appliedCouponCode ?? "Discount",
-      });
+      const stripeCoupon = await stripe.coupons.create(
+        {
+          amount_off: Math.round(discountAmount * 100),
+          currency: "usd",
+          duration: "once",
+          name: appliedCouponCode ?? "Discount",
+        },
+        { idempotencyKey: `${order.id}-coupon` }
+      );
       discounts = [{ coupon: stripeCoupon.id }];
     }
 
-    const session = await stripe.checkout.sessions.create({
-      mode: "payment",
-      line_items: lineItems,
-      discounts,
-      customer_email: customerEmail,
-      shipping_address_collection:
-        shippingOption.id === "local-pickup" ? undefined : { allowed_countries: ["US"] },
-      success_url: `${siteUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${siteUrl}/cart`,
-      metadata: { orderId: order.id },
-    });
+    const session = await stripe.checkout.sessions.create(
+      {
+        mode: "payment",
+        line_items: lineItems,
+        discounts,
+        customer_email: customerEmail,
+        shipping_address_collection:
+          shippingOption.id === "local-pickup" ? undefined : { allowed_countries: ["US"] },
+        success_url: `${siteUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${siteUrl}/cart`,
+        metadata: { orderId: order.id },
+      },
+      { idempotencyKey: `${order.id}-session` }
+    );
 
     await prisma.order.update({
       where: { id: order.id },
