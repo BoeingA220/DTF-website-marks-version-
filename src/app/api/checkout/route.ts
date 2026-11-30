@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import type Stripe from "stripe";
 import { prisma } from "@/lib/prisma";
 import { getStripe } from "@/lib/stripe";
 import { getShippingOptions, revalidateCartItem, round2 } from "@/lib/pricing";
@@ -123,7 +124,7 @@ export async function POST(req: NextRequest) {
     const stripe = getStripe();
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
-    const lineItems = validated.map(({ item, breakdown }) => ({
+    const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = validated.map(({ item, breakdown }) => ({
       quantity: item.quantity,
       price_data: {
         currency: "usd",
@@ -141,7 +142,7 @@ export async function POST(req: NextRequest) {
         price_data: {
           currency: "usd",
           unit_amount: Math.round(shippingOption.cost * 100),
-          product_data: { name: shippingOption.label, description: "" },
+          product_data: { name: shippingOption.label },
         },
       });
     }

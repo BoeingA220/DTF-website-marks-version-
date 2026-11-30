@@ -1,0 +1,8 @@
+[build]
+  command = "npm run build"
+
+[secrets_scanning]
+  # NEXT_PUBLIC_SITE_URL is a public site URL, not a secret — Next.js inlines
+  # NEXT_PUBLIC_* vars into the client bundle by design, which otherwise
+  # trips Netlify's secrets scanner as a false positive.
+  omit_keys = ["NEXT_PUBLIC_SITE_URL"]
