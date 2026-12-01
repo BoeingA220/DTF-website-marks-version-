@@ -7,7 +7,7 @@ export const BUSINESS = {
   owner: "Mark Blazek",
   phone: "208-813-5543",
   phoneHref: "tel:2088135543",
-  email: "orders@royaleyecandy.com",
+  email: "marccossss@hotmail.com",
   city: "Boise",
   state: "Idaho",
   stateAbbr: "ID",
