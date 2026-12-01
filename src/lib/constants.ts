@@ -50,7 +50,7 @@ export const SHOP_MENU_GROUPS: ShopMenuGroup[] = [
       { label: "DTF Transfers", href: "/shop", description: "Custom heat transfers for any fabric" },
       { label: "Gang Sheets", href: "/gang-sheets", description: "Fill a sheet, save on multiples" },
       { label: "Apparel Printing", href: "/apparel", description: "Tees, hoodies, polos & more" },
-      { label: "Sublimation Printing", href: "/sublimation", description: "Mugs, tumblers & blanks" },
+      { label: "Sublimation Printing", href: "/sublimation", description: "All-over apparel & SEG fabric graphics" },
     ],
   },
   {
@@ -98,7 +98,7 @@ export const FEATURED_CATEGORIES = [
   },
   {
     title: "Sublimation",
-    description: "Mugs, tumblers, ornaments & custom blanks.",
+    description: "All-over apparel prints & SEG fabric graphics.",
     href: "/sublimation",
     icon: "flame",
   },

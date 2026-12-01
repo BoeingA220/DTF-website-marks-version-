@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 const CUSTOM_QUOTE_ITEMS = [
-  { label: "Sublimation Printing", href: "/sublimation", description: "Mugs, tumblers, ornaments & blanks" },
+  { label: "Sublimation Printing", href: "/sublimation", description: "All-over apparel & SEG fabric graphics" },
   { label: "Stickers", href: "/stickers", description: "Die-cut & kiss-cut, any shape" },
   { label: "Posters & Wide Format", href: "/posters", description: "Event & retail display graphics" },
   { label: "Canvas Prints", href: "/canvas", description: "Gallery-wrapped photo & art prints" },
