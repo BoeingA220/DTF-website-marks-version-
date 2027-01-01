@@ -21,10 +21,21 @@ export default async function OrderDetailPage({
 
   const order = await prisma.order.findFirst({
     where: { id, userId: user.id },
-    include: { items: { include: { artworkFile: true } } },
+    include: { items: true },
   });
 
   if (!order) notFound();
+
+  const allArtworkIds = new Set<string>();
+  for (const item of order.items) {
+    if (item.artworkFileId) allArtworkIds.add(item.artworkFileId);
+    for (const fid of item.artworkFileIds) allArtworkIds.add(fid);
+  }
+
+  const artworkFiles = allArtworkIds.size
+    ? await prisma.artworkFile.findMany({ where: { id: { in: Array.from(allArtworkIds) } } })
+    : [];
+  const artworkNameById = new Map(artworkFiles.map((f) => [f.id, f.originalName]));
 
   return (
     <AccountShell name={profile?.name ?? user.email}>
@@ -45,20 +56,31 @@ export default async function OrderDetailPage({
             Invoice
           </Link>
           <ReorderButton
-            items={order.items.map((item) => ({
-              productSlug: item.productSlug,
-              category: item.category,
-              name: item.name,
-              description: item.description,
-              quantity: item.quantity,
-              unitPrice: Number(item.unitPrice),
-              lineTotal: Number(item.lineTotal),
-              widthIn: item.widthIn ? Number(item.widthIn) : undefined,
-              heightIn: item.heightIn ? Number(item.heightIn) : undefined,
-              variant: item.variant ?? undefined,
-              artworkFileId: item.artworkFileId,
-              artworkFileName: item.artworkFile?.originalName,
-            }))}
+            items={order.items.map((item) => {
+              const fileIds = Array.from(
+                new Set([item.artworkFileId, ...item.artworkFileIds].filter((v): v is string => Boolean(v)))
+              );
+              const fileNames = fileIds
+                .map((fid) => artworkNameById.get(fid))
+                .filter((n): n is string => Boolean(n));
+
+              return {
+                productSlug: item.productSlug,
+                category: item.category,
+                name: item.name,
+                description: item.description,
+                quantity: item.quantity,
+                unitPrice: Number(item.unitPrice),
+                lineTotal: Number(item.lineTotal),
+                widthIn: item.widthIn ? Number(item.widthIn) : undefined,
+                heightIn: item.heightIn ? Number(item.heightIn) : undefined,
+                variant: item.variant ?? undefined,
+                artworkFileId: item.artworkFileId,
+                artworkFileName: fileNames[0],
+                artworkFileIds: fileIds,
+                artworkFileNames: fileNames,
+              };
+            })}
           />
         </div>
       </div>

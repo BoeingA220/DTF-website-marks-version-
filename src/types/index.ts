@@ -39,6 +39,9 @@ export type CartItem = {
   artworkFileName?: string;
   /** Prisma ArtworkFile.id — links this line item to its stored artwork at checkout. */
   artworkFileId?: string | null;
+  /** Extra artwork files beyond the first (gang sheets accept multiple designs per sheet). */
+  artworkFileIds?: string[];
+  artworkFileNames?: string[];
 };
 
 export type PricingBreakdown = {

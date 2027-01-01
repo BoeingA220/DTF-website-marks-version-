@@ -21,6 +21,8 @@ const cartItemSchema = z.object({
   variant: z.string().optional(),
   artworkFileName: z.string().optional(),
   artworkFileId: z.string().nullable().optional(),
+  artworkFileIds: z.array(z.string()).max(10).optional(),
+  artworkFileNames: z.array(z.string()).max(10).optional(),
 });
 
 const checkoutSchema = z.object({
@@ -116,6 +118,7 @@ export async function POST(req: NextRequest) {
             unitPrice: breakdown.unitPrice,
             lineTotal: breakdown.total,
             artworkFileId: item.artworkFileId ?? undefined,
+            artworkFileIds: item.artworkFileIds ?? [],
           })),
         },
       },

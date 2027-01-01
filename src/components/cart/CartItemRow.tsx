@@ -15,11 +15,18 @@ export function CartItemRow({ item }: { item: CartItem }) {
         <p className="font-display text-sm font-bold text-ink">{item.name}</p>
         <p className="mt-0.5 text-sm text-ink/60">{item.description}</p>
         {item.variant && <p className="text-xs text-ink/50">{item.variant}</p>}
-        {item.artworkFileName && (
+        {(item.artworkFileNames?.length ?? 0) > 1 ? (
           <p className="mt-1 flex items-center gap-1 text-xs text-ink/50">
             <Paperclip className="h-3 w-3" aria-hidden="true" />
-            {item.artworkFileName}
+            {item.artworkFileNames!.length} files attached
           </p>
+        ) : (
+          item.artworkFileName && (
+            <p className="mt-1 flex items-center gap-1 text-xs text-ink/50">
+              <Paperclip className="h-3 w-3" aria-hidden="true" />
+              {item.artworkFileName}
+            </p>
+          )
         )}
       </div>
 

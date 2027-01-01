@@ -16,6 +16,8 @@ export const ACCEPTED_ARTWORK_ACCEPT = Object.keys(ACCEPTED_ARTWORK_EXTENSIONS).
 
 export const MAX_ARTWORK_BYTES = 100 * 1024 * 1024; // 100MB
 
+export const MAX_GANG_SHEET_FILES = 10;
+
 export const RECOMMENDED_DPI = 300;
 export const MIN_ACCEPTABLE_DPI = 150;
 

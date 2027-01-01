@@ -20,20 +20,33 @@ export default async function AdminOrderDetailPage({
 
   const order = await prisma.order.findUnique({
     where: { id },
-    include: { user: true, items: { include: { artworkFile: true } } },
+    include: { user: true, items: true },
   });
   if (!order) notFound();
 
+  // Each item can reference multiple artwork files (gang sheets accept up to
+  // 10 designs) — collect every id referenced across the order, then fetch
+  // and sign them all in one pass.
+  const allArtworkIds = new Set<string>();
+  for (const item of order.items) {
+    if (item.artworkFileId) allArtworkIds.add(item.artworkFileId);
+    for (const fid of item.artworkFileIds) allArtworkIds.add(fid);
+  }
+
+  const artworkFiles = allArtworkIds.size
+    ? await prisma.artworkFile.findMany({ where: { id: { in: Array.from(allArtworkIds) } } })
+    : [];
+  const artworkById = new Map(artworkFiles.map((f) => [f.id, f]));
+
   const previewUrls = new Map<string, string>();
-  if (isSupabaseConfigured()) {
+  if (isSupabaseConfigured() && artworkFiles.length > 0) {
     const admin = createAdminClient();
     await Promise.all(
-      order.items.map(async (item) => {
-        if (!item.artworkFile) return;
+      artworkFiles.map(async (file) => {
         const { data } = await admin.storage
           .from(ARTWORK_BUCKET)
-          .createSignedUrl(item.artworkFile.storagePath, 60 * 60);
-        if (data?.signedUrl) previewUrls.set(item.artworkFile.id, data.signedUrl);
+          .createSignedUrl(file.storagePath, 60 * 60);
+        if (data?.signedUrl) previewUrls.set(file.id, data.signedUrl);
       })
     );
   }
@@ -63,38 +76,59 @@ export default async function AdminOrderDetailPage({
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1.4fr_1fr]">
         <div className="divide-y divide-black/10 rounded-2xl border border-black/10 bg-white">
-          {order.items.map((item) => (
-            <div key={item.id} className="flex items-start gap-4 p-5">
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-black/10 bg-black/[0.02]">
-                {item.artworkFile && previewUrls.has(item.artworkFile.id) ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={previewUrls.get(item.artworkFile.id)}
-                    alt={item.artworkFile.originalName}
-                    className="h-full w-full object-contain"
-                  />
-                ) : (
-                  <FileImage className="h-6 w-6 text-ink/20" aria-hidden="true" />
-                )}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="font-display text-sm font-bold text-ink">{item.name}</p>
-                <p className="text-sm text-ink/60">{item.description}</p>
-                {item.variant && <p className="text-xs text-ink/50">{item.variant}</p>}
-                <p className="text-xs text-ink/40">
-                  Qty {item.quantity} · ${Number(item.lineTotal).toFixed(2)}
-                </p>
-                {item.artworkFile && (
-                  <p className="mt-1 truncate text-xs text-ink/40">
-                    {item.artworkFile.originalName}
-                    {item.artworkFile.lowResWarning && (
-                      <span className="ml-1.5 font-semibold text-accent">Low resolution</span>
-                    )}
+          {order.items.map((item) => {
+            const fileIds = Array.from(
+              new Set([item.artworkFileId, ...item.artworkFileIds].filter((v): v is string => Boolean(v)))
+            );
+            const files = fileIds.map((fid) => artworkById.get(fid)).filter((f) => f !== undefined);
+
+            return (
+              <div key={item.id} className="flex items-start gap-4 p-5">
+                <div className="flex shrink-0 flex-wrap gap-1.5">
+                  {files.length > 0 ? (
+                    files.map((file) => (
+                      <div
+                        key={file.id}
+                        className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-lg border border-black/10 bg-black/[0.02]"
+                        title={file.originalName}
+                      >
+                        {previewUrls.has(file.id) ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={previewUrls.get(file.id)}
+                            alt={file.originalName}
+                            className="h-full w-full object-contain"
+                          />
+                        ) : (
+                          <FileImage className="h-5 w-5 text-ink/20" aria-hidden="true" />
+                        )}
+                      </div>
+                    ))
+                  ) : (
+                    <div className="flex h-14 w-14 items-center justify-center rounded-lg border border-black/10 bg-black/[0.02]">
+                      <FileImage className="h-5 w-5 text-ink/20" aria-hidden="true" />
+                    </div>
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="font-display text-sm font-bold text-ink">{item.name}</p>
+                  <p className="text-sm text-ink/60">{item.description}</p>
+                  {item.variant && <p className="text-xs text-ink/50">{item.variant}</p>}
+                  <p className="text-xs text-ink/40">
+                    Qty {item.quantity} · ${Number(item.lineTotal).toFixed(2)}
                   </p>
-                )}
+                  {files.length > 0 && (
+                    <p className="mt-1 text-xs text-ink/40">
+                      {files.length === 1 ? files[0].originalName : `${files.length} files`}
+                      {files.some((f) => f.lowResWarning) && (
+                        <span className="ml-1.5 font-semibold text-accent">Low resolution</span>
+                      )}
+                    </p>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         <div className="space-y-6">

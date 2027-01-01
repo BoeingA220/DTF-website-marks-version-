@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArtworkUploader } from "./ArtworkUploader";
+import { GangSheetArtworkUploader } from "./GangSheetArtworkUploader";
 import { PriceSummaryCard } from "./PriceSummaryCard";
 import { QuantityStepper } from "@/components/ui/QuantityStepper";
 import { useCartStore } from "@/store/cart-store";
@@ -23,7 +23,7 @@ export function GangSheetBuilder() {
   const [isCustom, setIsCustom] = useState(false);
   const [customLengthFt, setCustomLengthFt] = useState(10);
   const [quantity, setQuantity] = useState(1);
-  const [artwork, setArtwork] = useState<UploadedArtwork | null>(null);
+  const [artworks, setArtworks] = useState<UploadedArtwork[]>([]);
   const [added, setAdded] = useState(false);
   const addItem = useCartStore((s) => s.addItem);
 
@@ -35,6 +35,10 @@ export function GangSheetBuilder() {
   );
 
   function handleAddToCart() {
+    const artworkFileIds = artworks
+      .map((a) => a.artworkFileId)
+      .filter((id): id is string => Boolean(id));
+
     addItem({
       productSlug: "gang-sheet",
       category: "GANG_SHEET",
@@ -45,8 +49,10 @@ export function GangSheetBuilder() {
       lineTotal: breakdown.total,
       widthIn: GANG_SHEET_WIDTH_IN,
       heightIn: activeLength,
-      artworkFileName: artwork?.fileName,
-      artworkFileId: artwork?.artworkFileId,
+      artworkFileName: artworks[0]?.fileName,
+      artworkFileId: artworks[0]?.artworkFileId,
+      artworkFileNames: artworks.map((a) => a.fileName),
+      artworkFileIds,
     });
     setAdded(true);
     setTimeout(() => setAdded(false), 2500);
@@ -129,11 +135,14 @@ export function GangSheetBuilder() {
         <div>
           <h2 className="font-display text-lg font-bold text-ink">2. Upload Your Artwork</h2>
           <p className="mt-1 text-sm text-ink/50">
-            Upload one file with all your designs arranged, or send us individual
-            designs and our team will lay out the sheet for you.
+            Upload up to 10 individual designs and we&apos;ll arrange them on your
+            sheet, or upload one file with everything already laid out.
           </p>
           <div className="mt-3">
-            <ArtworkUploader onChange={setArtwork} />
+            <GangSheetArtworkUploader
+              printWidthIn={GANG_SHEET_WIDTH_IN}
+              onChange={setArtworks}
+            />
           </div>
         </div>
       </div>
@@ -147,13 +156,20 @@ export function GangSheetBuilder() {
             className="relative w-24 overflow-hidden rounded-lg border-2 border-dashed border-royal/40 bg-royal/5"
             style={{ height: previewHeight }}
           >
-            {artwork?.previewUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={artwork.previewUrl}
-                alt="Gang sheet artwork preview"
-                className="h-full w-full object-cover opacity-90"
-              />
+            {artworks.some((a) => a.previewUrl) ? (
+              <div className="flex h-full w-full flex-col">
+                {artworks
+                  .filter((a) => a.previewUrl)
+                  .map((a) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      key={a.id}
+                      src={a.previewUrl}
+                      alt="Gang sheet artwork preview"
+                      className="w-full flex-1 border-b border-white/40 object-cover opacity-90 last:border-b-0"
+                    />
+                  ))}
+              </div>
             ) : (
               <div className="flex h-full items-center justify-center p-2 text-center text-[11px] font-semibold text-royal/60">
                 Your artwork will appear here
@@ -162,6 +178,11 @@ export function GangSheetBuilder() {
           </div>
           <p className="text-center text-xs text-ink/50">
             {GANG_SHEET_WIDTH_IN}&quot; × {activeLength / INCHES_PER_FOOT} ft sheet (not to scale)
+            {artworks.length > 0 && (
+              <span className="block">
+                {artworks.length} design{artworks.length === 1 ? "" : "s"} uploaded
+              </span>
+            )}
           </p>
         </div>
 

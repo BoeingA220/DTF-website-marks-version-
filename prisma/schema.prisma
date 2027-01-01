@@ -115,23 +115,27 @@ model Order {
 }
 
 model OrderItem {
-  id            String          @id @default(cuid())
-  orderId       String
-  order         Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  productId     String?
-  product       Product?        @relation(fields: [productId], references: [id])
-  category      ProductCategory
-  productSlug   String
-  name          String
-  description   String
-  variant       String?
-  widthIn       Decimal?        @db.Decimal(6, 2)
-  heightIn      Decimal?        @db.Decimal(6, 2)
-  quantity      Int
-  unitPrice     Decimal         @db.Decimal(10, 2)
-  lineTotal     Decimal         @db.Decimal(10, 2)
-  artworkFileId String?
-  artworkFile   ArtworkFile?    @relation(fields: [artworkFileId], references: [id])
+  id             String          @id @default(cuid())
+  orderId        String
+  order          Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId      String?
+  product        Product?        @relation(fields: [productId], references: [id])
+  category       ProductCategory
+  productSlug    String
+  name           String
+  description    String
+  variant        String?
+  widthIn        Decimal?        @db.Decimal(6, 2)
+  heightIn       Decimal?        @db.Decimal(6, 2)
+  quantity       Int
+  unitPrice      Decimal         @db.Decimal(10, 2)
+  lineTotal      Decimal         @db.Decimal(10, 2)
+  artworkFileId  String?
+  artworkFile    ArtworkFile?    @relation(fields: [artworkFileId], references: [id])
+  /// Extra artwork files beyond the first (gang sheets accept up to 10
+  /// designs per sheet). Plain ID list rather than a relation table, since
+  /// these are loosely associated and never need cascade-delete behavior.
+  artworkFileIds String[]        @default([])
 
   @@map("order_items")
 }
