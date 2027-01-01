@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/ui/PageHero";
 import { Accordion } from "@/components/ui/Accordion";
+import { GANG_SHEET_WIDTH_IN } from "@/lib/pricing";
 
 export const metadata: Metadata = {
   title: "FAQ | DTF Transfers & Gang Sheets",
@@ -27,8 +28,7 @@ const FAQ_ITEMS = [
   },
   {
     question: "What is a gang sheet?",
-    answer:
-      "A gang sheet is a single 24-inch-wide film sheet packed with multiple designs, letting you print many transfers at once for a lower cost per piece. Choose a standard length or a custom size up to 120 inches.",
+    answer: `A gang sheet is a single ${GANG_SHEET_WIDTH_IN}-inch-wide film sheet packed with multiple designs, letting you print many transfers at once for a lower cost per piece. Choose a standard length or a custom size up to 80 feet.`,
   },
   {
     question: "How long does an order take?",

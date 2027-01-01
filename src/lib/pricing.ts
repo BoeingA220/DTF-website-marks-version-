@@ -51,13 +51,13 @@ export function quoteDtfTransfer(
 }
 
 // ---------------------------------------------------------------------------
-// Gang Sheets — fixed 24" width, standard lengths + custom
+// Gang Sheets — fixed 22" width, standard lengths + custom
 // ---------------------------------------------------------------------------
 
-export const GANG_SHEET_WIDTH_IN = 24;
+export const GANG_SHEET_WIDTH_IN = 22;
 
 // Lengths are stored in inches (1 ft = 12 in) to stay consistent with the
-// rest of the app (Order.heightIn, the 24"-wide sheet, etc.), even though
+// rest of the app (Order.heightIn, the 22"-wide sheet, etc.), even though
 // customers think of gang sheet length in feet at this scale.
 export const GANG_SHEET_LENGTHS: { lengthIn: number; price: number }[] = [
   { lengthIn: 12, price: 12 }, // 1 ft
