@@ -8,7 +8,12 @@ import { useEffect, useState } from "react";
 export function CartLink({ light = false }: { light?: boolean }) {
   const itemCount = useCartStore((s) => s.itemCount());
   const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    // Deliberate one-time flip to avoid an SSR/client hydration mismatch —
+    // itemCount depends on localStorage, which isn't available on the server.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMounted(true);
+  }, []);
 
   return (
     <Link
