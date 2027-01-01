@@ -25,7 +25,7 @@ export default function GangSheetsPage() {
       <PageHero
         eyebrow="Gang Sheets"
         title="Build a Gang Sheet"
-        description="Fill a 24 inch wide sheet with as many designs as you'd like. Choose a standard length or go custom, up to 120 inches."
+        description="Fill a 24 inch wide sheet with as many designs as you'd like. Choose a standard length or go custom, up to 80 feet."
       />
       <section className="container-brand py-10 sm:py-14">
         <GangSheetBuilder />

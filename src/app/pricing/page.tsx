@@ -70,13 +70,13 @@ export default function PricingPage() {
             <tbody className="divide-y divide-black/5">
               {GANG_SHEET_LENGTHS.map((l) => (
                 <tr key={l.lengthIn}>
-                  <td className="py-2.5">{GANG_SHEET_WIDTH_IN}&quot; × {l.lengthIn}&quot;</td>
+                  <td className="py-2.5">{GANG_SHEET_WIDTH_IN}&quot; × {l.lengthIn / 12} ft</td>
                   <td className="py-2.5">${l.price.toFixed(2)}</td>
                 </tr>
               ))}
               <tr>
-                <td className="py-2.5">Custom (12&quot; – 120&quot;)</td>
-                <td className="py-2.5">~$1.02 / linear in.</td>
+                <td className="py-2.5">Custom (1 ft – 80 ft)</td>
+                <td className="py-2.5">Priced between the nearest standard lengths</td>
               </tr>
             </tbody>
           </table>

@@ -56,18 +56,38 @@ export function quoteDtfTransfer(
 
 export const GANG_SHEET_WIDTH_IN = 24;
 
+// Lengths are stored in inches (1 ft = 12 in) to stay consistent with the
+// rest of the app (Order.heightIn, the 24"-wide sheet, etc.), even though
+// customers think of gang sheet length in feet at this scale.
 export const GANG_SHEET_LENGTHS: { lengthIn: number; price: number }[] = [
-  { lengthIn: 24, price: 30 },
-  { lengthIn: 36, price: 42 },
-  { lengthIn: 48, price: 54 },
-  { lengthIn: 60, price: 65 },
-  { lengthIn: 72, price: 75 },
-  { lengthIn: 84, price: 85 },
+  { lengthIn: 12, price: 12 }, // 1 ft
+  { lengthIn: 24, price: 18 }, // 2 ft
+  { lengthIn: 60, price: 35 }, // 5 ft
+  { lengthIn: 120, price: 50 }, // 10 ft
+  { lengthIn: 240, price: 85 }, // 20 ft
+  { lengthIn: 480, price: 150 }, // 40 ft
+  { lengthIn: 960, price: 280 }, // 80 ft
 ];
 
-export const GANG_SHEET_CUSTOM_MIN_IN = 12;
-export const GANG_SHEET_CUSTOM_MAX_IN = 120;
-const GANG_SHEET_PER_INCH_RATE = 1.02; // used for custom lengths
+export const GANG_SHEET_CUSTOM_MIN_IN = GANG_SHEET_LENGTHS[0].lengthIn;
+export const GANG_SHEET_CUSTOM_MAX_IN = GANG_SHEET_LENGTHS[GANG_SHEET_LENGTHS.length - 1].lengthIn;
+
+/**
+ * Custom lengths are priced by linearly interpolating between the two
+ * nearest standard lengths — a single flat per-inch rate can't fit both
+ * the 1 ft and 80 ft ends of this range sensibly at once.
+ */
+function interpolateGangSheetPrice(lengthIn: number): number {
+  for (let i = 0; i < GANG_SHEET_LENGTHS.length - 1; i++) {
+    const lower = GANG_SHEET_LENGTHS[i];
+    const upper = GANG_SHEET_LENGTHS[i + 1];
+    if (lengthIn >= lower.lengthIn && lengthIn <= upper.lengthIn) {
+      const t = (lengthIn - lower.lengthIn) / (upper.lengthIn - lower.lengthIn);
+      return lower.price + t * (upper.price - lower.price);
+    }
+  }
+  return GANG_SHEET_LENGTHS[GANG_SHEET_LENGTHS.length - 1].price;
+}
 
 export function quoteGangSheet(
   lengthIn: number,
@@ -79,7 +99,7 @@ export function quoteGangSheet(
 
   if (isCustom) {
     const len = clamp(lengthIn, GANG_SHEET_CUSTOM_MIN_IN, GANG_SHEET_CUSTOM_MAX_IN);
-    unitPrice = len * GANG_SHEET_PER_INCH_RATE;
+    unitPrice = interpolateGangSheetPrice(len);
   } else {
     const match = GANG_SHEET_LENGTHS.find((l) => l.lengthIn === lengthIn);
     unitPrice = match ? match.price : GANG_SHEET_LENGTHS[0].price;

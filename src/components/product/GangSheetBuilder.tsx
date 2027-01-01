@@ -14,16 +14,20 @@ import {
 } from "@/lib/pricing";
 import type { UploadedArtwork } from "@/types";
 
+const INCHES_PER_FOOT = 12;
+const CUSTOM_MIN_FT = GANG_SHEET_CUSTOM_MIN_IN / INCHES_PER_FOOT;
+const CUSTOM_MAX_FT = GANG_SHEET_CUSTOM_MAX_IN / INCHES_PER_FOOT;
+
 export function GangSheetBuilder() {
   const [lengthIn, setLengthIn] = useState<number>(GANG_SHEET_LENGTHS[1].lengthIn);
   const [isCustom, setIsCustom] = useState(false);
-  const [customLength, setCustomLength] = useState(48);
+  const [customLengthFt, setCustomLengthFt] = useState(10);
   const [quantity, setQuantity] = useState(1);
   const [artwork, setArtwork] = useState<UploadedArtwork | null>(null);
   const [added, setAdded] = useState(false);
   const addItem = useCartStore((s) => s.addItem);
 
-  const activeLength = isCustom ? customLength : lengthIn;
+  const activeLength = isCustom ? customLengthFt * INCHES_PER_FOOT : lengthIn;
 
   const breakdown = useMemo(
     () => quoteGangSheet(activeLength, quantity, isCustom),
@@ -35,7 +39,7 @@ export function GangSheetBuilder() {
       productSlug: "gang-sheet",
       category: "GANG_SHEET",
       name: "Custom Gang Sheet",
-      description: `${GANG_SHEET_WIDTH_IN}" × ${activeLength}"`,
+      description: `${GANG_SHEET_WIDTH_IN}" × ${activeLength / INCHES_PER_FOOT} ft`,
       quantity,
       unitPrice: breakdown.unitPrice,
       lineTotal: breakdown.total,
@@ -77,7 +81,7 @@ export function GangSheetBuilder() {
                     : "border-black/15 text-ink hover:border-royal"
                 }`}
               >
-                {l.lengthIn}&quot;
+                {l.lengthIn / INCHES_PER_FOOT} ft
                 <span className="mt-0.5 block text-xs font-normal opacity-80">
                   ${l.price}
                 </span>
@@ -99,20 +103,20 @@ export function GangSheetBuilder() {
           {isCustom && (
             <div className="mt-4">
               <label htmlFor="custom-length" className="mb-1.5 block text-sm font-semibold text-ink">
-                Custom length (inches): {customLength}&quot;
+                Custom length: {customLengthFt} ft
               </label>
               <input
                 id="custom-length"
                 type="range"
-                min={GANG_SHEET_CUSTOM_MIN_IN}
-                max={GANG_SHEET_CUSTOM_MAX_IN}
-                value={customLength}
-                onChange={(e) => setCustomLength(parseInt(e.target.value, 10))}
+                min={CUSTOM_MIN_FT}
+                max={CUSTOM_MAX_FT}
+                value={customLengthFt}
+                onChange={(e) => setCustomLengthFt(parseInt(e.target.value, 10))}
                 className="w-full accent-royal"
               />
               <div className="flex justify-between text-xs text-ink/50">
-                <span>{GANG_SHEET_CUSTOM_MIN_IN}&quot;</span>
-                <span>{GANG_SHEET_CUSTOM_MAX_IN}&quot;</span>
+                <span>{CUSTOM_MIN_FT} ft</span>
+                <span>{CUSTOM_MAX_FT} ft</span>
               </div>
             </div>
           )}
@@ -157,7 +161,7 @@ export function GangSheetBuilder() {
             )}
           </div>
           <p className="text-center text-xs text-ink/50">
-            {GANG_SHEET_WIDTH_IN}&quot; × {activeLength}&quot; sheet (not to scale)
+            {GANG_SHEET_WIDTH_IN}&quot; × {activeLength / INCHES_PER_FOOT} ft sheet (not to scale)
           </p>
         </div>
 
